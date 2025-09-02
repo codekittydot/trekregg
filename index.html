@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siddara Betta Trek - Registration</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #ffd6eb;
+      margin: 0;
+      padding: 0;
+    }
+
+    .form-container {
+      width: 420px;
+      background: #fff0f7;
+      margin: 40px auto;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(255, 105, 180, 0.7);
+      border: 3px solid #ff69b4;
+      position: relative;
+    }
+
+    .form-container:before {
+      content: "🎀";
+      font-size: 30px;
+      position: absolute;
+      top: -20px;
+      left: 45%;
+    }
+
+    h2 {
+      text-align: center;
+      color: #ff1493;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: bold;
+      color: #333;
+      display: block;
+      margin: 10px 0 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ff69b4;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #ff1493;
+      box-shadow: 0 0 10px rgba(255, 20, 147, 0.4);
+    }
+
+    .btn {
+      background: #ff69b4;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      width: 100%;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #ff1493;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .qr-section {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .qr-section img {
+      width: 200px;
+      border: 3px solid #ff69b4;
+      border-radius: 15px;
+    }
+
+    .note {
+      font-size: 13px;
+      color: #444;
+      margin-top: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Siddara Betta Trek</h2>
+    <form id="trekForm" method="POST" name="google-sheet">
+      <label for="regno">Registration No</label>
+      <input type="text" name="regno" placeholder="Enter Registration Number" required />
+
+      <label for="fullname">Full Name</label>
+      <input type="text" name="fullname" placeholder="Enter your full name" required />
+
+      <label for="mobile">Mobile Number</label>
+      <input type="tel" name="mobile" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required />
+
+      <label for="guardian">Parent/Guardian Number</label>
+      <input type="tel" name="emergency" placeholder="Guardian/parent number" pattern="[0-9]{10}" maxlength="10" required />
+
+      <label for="year">Year</label>
+      <select name="year" required>
+        <option value="">-- Select Year --</option>
+        <option>1st year</option>
+        <option>2nd year</option>
+        <option>3rd year</option>
+      </select>
+
+      <label for="course">Course</label>
+      <select name="course" required>
+        <option value="">-- Select Course --</option>
+        <option>BCA</option>
+        <option>BBA</option>
+        <option>BCom</option>
+        <option>BA</option>
+      </select>
+
+      <label for="section">Section</label>
+      <select name="section" required>
+        <option value="">-- Select Section --</option>
+        <option>A</option>
+        <option>B</option>
+        <option>C</option>
+        <option>D</option>
+        <option>E</option>
+      </select>
+
+      <label for="payment">Payment Mode</label>
+      <select name="payment" id="payment" required onchange="togglePayment()">
+        <option value="">-- Select Payment Mode --</option>
+        <option value="online">Online</option>
+        <option value="cash">Cash</option>
+      </select>
+
+      <!-- QR code section -->
+      <div id="qrCode" class="qr-section hidden">
+        <p><b>Scan & Pay (PhonePe)</b></p>
+       <img src="phonepe-qr.jpg.jpg" alt="QR Code" width="300">
+
+
+      </div>
+
+      <!-- Cash note -->
+      <div id="cashNote" class="qr-section hidden">
+        <p><b>💵 Pay directly to the Coordinator</b></p>
+      </div>
+
+      <!-- Submit -->
+      <div class="submit-section">
+        <button type="submit" class="btn">🎀 Register Now 🎀</button>
+        <p class="note">
+          ✅ Online payments will be verified by the coordinator.<br>
+          ✅ Cash payments must be handed over separately.
+        </p>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Toggle Payment Options
+    function togglePayment() {
+      const payment = document.getElementById("payment").value;
+      document.getElementById("qrCode").classList.add("hidden");
+      document.getElementById("cashNote").classList.add("hidden");
+
+      if (payment === "online") {
+        document.getElementById("qrCode").classList.remove("hidden");
+      } else if (payment === "cash") {
+        document.getElementById("cashNote").classList.remove("hidden");
+      }
+    }
+
+    // Google Sheets Submission
+    const scriptURL = "https://script.google.com/macros/s/AKfycbwgPCZveXTEfbgKa4rifM_gR6ibVUNxV-xqo4w4QtpV2EI5ndAqMchypSjhU7izaJYVCg/exec";
+    const form = document.forms["google-sheet"];
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      fetch(scriptURL, { method: "POST", body: new FormData(form)})
+        .then(response => {
+          alert("✅ Registration Successful!");
+          form.reset();
+          document.getElementById("qrCode").classList.add("hidden");
+          document.getElementById("cashNote").classList.add("hidden");
+        })
+        .catch(error => console.error("Error!", error.message));
+    });
+  </script>
+</body>
+</html>
